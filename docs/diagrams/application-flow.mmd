@@ -1,0 +1,16 @@
+flowchart TD
+    A([Start]) --> B[Initialize application]
+    B --> C[Display GUI]
+    C --> D[Enter URL and choose folder]
+    D --> E[Validate inputs]
+    E -->|Valid| F[Start worker thread]
+    E -->|Invalid| C
+    F --> G[yt-dlp download]
+    G --> H[Progress hook]
+    H --> I[Schedule GUI update]
+    G --> J{Result}
+    J -->|Success| K[Show success]
+    J -->|Failure| L[Show error]
+    K --> M[Enable button]
+    L --> M
+    M --> C
