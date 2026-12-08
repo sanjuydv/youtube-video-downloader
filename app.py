@@ -1,3 +1,5 @@
+# -*- coding: utf-8 -*-
+
 """YouTube Video Downloader Desktop Application.
 
 This module provides a modern graphical user interface (GUI) built with
@@ -12,7 +14,8 @@ Prerequisites:
 import threading 
 # Allows by running the background tasks (like downloading) separately from the main user interface, so the app doesn't freeze. .
 # import tkinter as tk
-# Imports standard Python GUI tools - 
+# Imports standard Python 
+# GUI tools - 
 # Specifically  filedialog, which opens your computer's native "select folder" window 
 from tkinter import  filedialog
 import customtkinter as ctk
@@ -20,13 +23,18 @@ import customtkinter as ctk
 import yt_dlp
 #Imports the core engine responsible for extracting and downloading the videos from YouTube. 
 
+
+from modules.transcript_extractor import extract_transcript
+from modules.ai_summarizer import generate_summary
+from modules.pdf_generator import generate_pdf
+
 # Configure the global visual theme for the application window
 ctk.set_appearance_mode("dark") # Options: "System","Dark","Light"
 # Forces the app into the dark mode (regardless of your Windows/Mac system setting). 
 ctk.set_default_color_theme("blue") # Options:"blue","green","dark- blue" 
 # Set the accent color of buttons and progress bar to blue. 
 
-class YutTubeDownloaderApp(ctk.CTk):
+class YouTubeDownloaderApp(ctk.CTk):
     """Main application window class for the YouTube video downloader 
     
         Inherits from customtkinter.CTk, to create the root window and manages 
@@ -42,7 +50,7 @@ class YutTubeDownloaderApp(ctk.CTk):
 
         # ---window configuration--- 
         self.title("YouTube video downloader") 
-        self.geometry("540x340")
+        self.geometry("540x440")
         # sets the window size to 540 pixels wide by 340 pixels tall.
         self.resizable(False,False) # Prevents resizing to keep layout clean. 
 
@@ -65,13 +73,13 @@ class YutTubeDownloaderApp(ctk.CTk):
             height=38,
             placeholder_text="Paste Yutube video URL here..."
         )
-        #CTKEntry: creates a single-line text input box. `.placeholder_text` shows faint helper text until the user types or pastes a link. 
+        #CTkEntry: creates a single-line text input box. `.placeholder_text` shows faint helper text until the user types or pastes a link. 
         self.url_entry.pack(pady=10)
 
-        self.folder_frame = ctk.CTKFrame(self,fg_color="transparent")
+        self.folder_frame = ctk.CTkFrame(self,fg_color="transparent")
         self.folder_frame.pack(pady=10,fill="x",padx=40)
 
-        self.folder_btn= ctk.CTKButton(
+        self.folder_btn= ctk.CTkButton(
             self.folder_frame,
             text="Choose Folder",
             width=130,
@@ -114,6 +122,119 @@ class YutTubeDownloaderApp(ctk.CTk):
         )
         self.download_btn.pack(pady=(10,20))
 
+        self.notes_btn = ctk.CTkButton(
+            self,
+            text="Generate Notes PDF",
+            width=200,
+            height=40,
+            font=("Segoe UI",14,"bold"),
+            command =self.start_notes_thread
+        )
+
+        # self.notes_btn.pack(pady=5)
+        self.notes_btn.pack(pady=(0,20))
+
+
+    def start_notes_thread(self):
+ 
+        url =self.url_entry.get().strip()
+
+        if not url:
+            self.status_label.configure(
+                text="Please enter Yutube URL"
+            )
+            return
+
+        self.notes_btn.configure(state="disabled")
+    
+        thread = threading.Thread(
+            target =self.generate_notes,
+            args =(url,),
+            daemon=True
+         )
+
+        thread.start()
+
+    def generate_notes(self, url) :
+        try:
+
+            self.after(
+                0,
+                lambda:self.status_label.configure(
+                    text = "Extracting Transcript..." 
+                )
+            )
+
+            print("Step 1: Calling extract_transcript()")
+            video_data = extract_transcript(url)
+            print("Step 2: Transcript extraction completed")
+            print(video_data)
+            # video_data =extract_transcript(url) 
+            self.after(
+                0,
+                lambda: self.status_label.configure(
+                    text="Generating AI Summary..."
+                )
+            )
+
+
+            summary_data = generate_summary(
+                transcript=video_data["transcript"],
+                video_title=video_data["title"]
+            )
+
+            self.after(
+                0,
+                lambda:self.status_label.configure(
+                    text ="Generating PDF..."
+                )
+            )
+
+            output_folder=(
+                self.save_path
+                if self.save_path
+                else "summaries")
+
+            pdf_path= generate_pdf(
+                summary_data,
+                output_folder =output_folder
+            )
+
+            self.after(
+                0,
+                lambda:self.progress_bar.set(1.0)
+            )
+
+            self.after(
+                0,
+                lambda: self.status_label.configure(
+                    text =f"PDF Created : {pdf_path}",
+                    text_color="#2CC985"
+                )
+            )
+
+        except Exception as e:
+
+            import traceback
+            traceback.print_exc()
+            error_msg =str(e)
+
+            self.after(
+                0,
+                lambda msg=error_msg: self.status_label.configure(
+                    text =f"Error : {str(e)}",
+                    texgt_color="#FF5555"   
+                )
+            )
+
+        finally:
+            self.after(
+                0,
+                lambda: self.notes_btn.configure(
+                    state="normal"
+                    )
+            )
+
 
     def select_folder(self):
         folder = filedialog.askdirectory()
@@ -146,8 +267,8 @@ class YutTubeDownloaderApp(ctk.CTk):
                     text_color="#3b8ed0",
                 ))
                 # Suppose a video is 100,000,000 bytes (100 MB) and 25,500,000 bytes have downloaded so far:
-                # • percent = 25500000 / 100000000 \(\rightarrow \) 0.255 (passed to progress_bar.set()).
-                #• f"{percent * 100:.1f}%" \(\rightarrow \) "25.5%" (formatted to 1 decimal place for the label).
+                # ï¿½ percent = 25500000 / 100000000 \(\rightarrow \) 0.255 (passed to progress_bar.set()).
+                #ï¿½ f"{percent * 100:.1f}%" \(\rightarrow \) "25.5%" (formatted to 1 decimal place for the label).
 
         elif d["status"] =="finished":
             self.after(0,lambda:self.progress_bar.set(1.0))
@@ -228,7 +349,7 @@ class YutTubeDownloaderApp(ctk.CTk):
 # Starting the application. 
 
 if __name__=="__main__":
-    app =YutTubeDownloaderApp()
+    app =YouTubeDownloaderApp()
     app.mainloop()
 
 
