@@ -83,10 +83,16 @@ if st.button("Download Video"):
                         progress_bar.progress(percent)
 
             ydl_opts = {
-                "format": "best",
-                "outtmpl": f"{download_folder}/%(title)s.%(ext)s",
-                "progress_hooks": [progress_hook]
-            }
+                        "format": "best",
+                        "outtmpl": f"{download_folder}/%(title)s.%(ext)s",
+                        "noplaylist": True,
+                        "progress_hooks": [progress_hook]
+                        }
+            # ydl_opts = {
+            #     "format": "best",
+            #     "outtmpl": f"{download_folder}/%(title)s.%(ext)s",
+            #     "progress_hooks": [progress_hook]
+            # }
 
             with yt_dlp.YoutubeDL(ydl_opts) as ydl:
                 ydl.download([youtube_url])
