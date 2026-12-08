@@ -1,0 +1,8 @@
+customtkinter
+streamlit
+yt-dlp
+youtube-transcript-api
+reportlab
+requests
+google-genai
+ollama	
