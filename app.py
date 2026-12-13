@@ -16,6 +16,56 @@ import sys
 import shutil
 import logging
 import traceback
+import subprocess
+from pathlib import Path
+
+def setup_deno():
+
+    deno_bin = Path.home() / ".deno" / "bin"
+    deno_exe = deno_bin / "deno"
+
+    if not deno_exe.is_file():
+
+        script_path = (
+            Path(__file__).resolve().parent
+            / "install_deno.sh"
+        )
+
+        result = subprocess.run(
+            ["sh", str(script_path)],
+            capture_output=True,
+            text=True,
+            timeout=180,
+            check=False
+        )
+
+        if result.returncode != 0:
+            raise RuntimeError(
+                f"Deno installation failed: {result.stderr}"
+            )
+
+    if not deno_exe.is_file():
+        raise RuntimeError("Deno executable not found")
+
+    os.environ["PATH"] = (
+        str(deno_bin)
+        + os.pathsep
+        + os.environ.get("PATH", "")
+    )
+
+    return str(deno_exe)
+
+@st.cache_resource
+def initialize_deno():
+    return setup_deno()
+
+try:
+    deno_path = initialize_deno()
+    print(f"Deno initialized: {deno_path}", flush=True)
+
+except Exception as e:
+    deno_path = None
+    st.warning(f"Deno setup failed: {e}")
 
 ffmpeg_path = shutil.which("ffmpeg")
 
@@ -133,9 +183,9 @@ if st.button("Download Video"):
             #         "progress_hooks": [progress_hook]
             #     }
 
-            ydl_opts = {
-                    # "format": "bv[ext=mp4]+ba[ext=m4a]/bv+ba/b",
-                    "format": "136+140",
+            ydl_opts = {                    
+                    "format": "bv[ext=mp4]+ba[ext=m4a]/bv+ba/b",
+                    # "format": "136+140",
                     "merge_output_format": "mp4",
                     "outtmpl": os.path.join(
                         download_folder,
@@ -150,7 +200,12 @@ if st.button("Download Video"):
                     "socket_timeout": 30,
                     "remote_components": ["ejs:github"],
                 }
-                                        
+
+            if deno_path:
+                ydl_opts["js_runtimes"] = {
+                "deno": {"path": deno_path}
+    }
+
             with yt_dlp.YoutubeDL(ydl_opts) as ydl:
                 ydl.download([youtube_url])
 
