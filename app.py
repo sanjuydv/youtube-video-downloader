@@ -134,7 +134,8 @@ if st.button("Download Video"):
             #     }
 
             ydl_opts = {
-                    "format": "bv[ext=mp4]+ba[ext=m4a]/bv+ba/b",
+                    # "format": "bv[ext=mp4]+ba[ext=m4a]/bv+ba/b",
+                    "format": "136+140",
                     "merge_output_format": "mp4",
                     "outtmpl": os.path.join(
                         download_folder,
