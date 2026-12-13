@@ -104,17 +104,31 @@ if st.button("Download Video"):
                         )
 
 
-            ydl_opts = {
-                    'format': 'bv*[ext=mp4]+ba[ext=m4a]/bv*+ba/b',
-                    'merge_output_format': 'mp4',
-                    "outtmpl": os.path.join(
-                        download_folder,
-                        "%(title)s.%(ext)s"
-                    ),
-                    "noplaylist": True,
-                    "progress_hooks": [progress_hook]
-                }
+            # ydl_opts = {
+            #         'format': 'bv*[ext=mp4]+ba[ext=m4a]/bv*+ba/b',
+            #         'merge_output_format': 'mp4',
+            #         "outtmpl": os.path.join(
+            #             download_folder,
+            #             "%(title)s.%(ext)s"
+            #         ),
+            #         "noplaylist": True,
+            #         "progress_hooks": [progress_hook]
+            #     }
 
+            ydl_opts = {
+                        "format": "bv[ext=mp4]+ba[ext=m4a]/bv+ba/b",
+                        "merge_output_format": "mp4",
+                        "outtmpl": os.path.join(
+                            download_folder,
+                            "%(title)s.%(ext)s"
+                        ),
+                        "noplaylist": True,
+                        "progress_hooks": [progress_hook],
+                        "remote_components": ["ejs:github"],
+                        "retries": 10,
+                        "fragment_retries": 10,
+                        "socket_timeout": 30,
+                    }
                                         
             with yt_dlp.YoutubeDL(ydl_opts) as ydl:
                 ydl.download([youtube_url])
