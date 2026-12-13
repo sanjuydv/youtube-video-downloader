@@ -17,6 +17,7 @@ import threading
 # Imports standard Python 
 # GUI tools - 
 # Specifically  filedialog, which opens your computer's native "select folder" window 
+import os
 from tkinter import  filedialog
 import customtkinter as ctk
 #Imports a modern wrapper around the TKInter that adds rounded corners, dark mode, and a sleek widget. 
@@ -319,8 +320,8 @@ class YouTubeDownloaderApp(ctk.CTk):
     # "outtmp1" [output template] 1: uses placeholder to name the file automatically. 
     def download_video(self,url,save_path):
         ydl_opts ={
-            "format":"best",
-            "outtmpl":f"{save_path}/%(title)s.%(ext)s",
+            "format":"18/best[acodec!=none][vcodec!=none]",
+            "outtmpl":os.path.join(save_path, "%(title)s.%(ext)s"),
             "progress_hooks":[self.progress_hook]       ,
         }
         #Try: runs the download. If it finishes without errors, the status turns green. 

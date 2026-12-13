@@ -7,6 +7,7 @@ import os
 import yt_dlp
 import streamlit as st
 
+
 from modules.transcript_extractor import extract_transcript
 from modules.ai_summarizer import generate_summary
 from modules.pdf_generator import generate_pdf
@@ -58,7 +59,8 @@ if st.button("Download Video"):
 
             os.makedirs(download_folder, exist_ok=True)
 
-            progress_bar = st.progress(0)
+            # progress_bar = st.progress(0)
+            progress_bar = st.progress(0, text="Downloading Video: 0%")
 
             def progress_hook(d):
 
@@ -80,24 +82,35 @@ if st.button("Download Video"):
                             downloaded * 100 / total
                         )
 
-                        progress_bar.progress(percent)
+                        # progress_bar.progress(percent)
+                        percent = max(0, min(percent, 100))
+
+                        progress_bar.progress(
+                            percent,
+                            text=f"Downloading Video: {percent}%"
+                        )
+
 
             ydl_opts = {
-                        "format": "best",
-                        "outtmpl": f"{download_folder}/%(title)s.%(ext)s",
-                        "noplaylist": True,
-                        "progress_hooks": [progress_hook]
-                        }
-            # ydl_opts = {
-            #     "format": "best",
-            #     "outtmpl": f"{download_folder}/%(title)s.%(ext)s",
-            #     "progress_hooks": [progress_hook]
-            # }
+                    'format': 'bv*[ext=mp4]+ba[ext=m4a]/bv*+ba/b',
+                    'merge_output_format': 'mp4',
+                    "outtmpl": os.path.join(
+                        download_folder,
+                        "%(title)s.%(ext)s"
+                    ),
+                    "noplaylist": True,
+                    "progress_hooks": [progress_hook]
+                }
 
+                                        
             with yt_dlp.YoutubeDL(ydl_opts) as ydl:
                 ydl.download([youtube_url])
 
-            progress_bar.progress(100)
+            # progress_bar.progress(100)
+            progress_bar.progress(
+                100,
+                text="Download Completed: 100%"
+            )
 
             st.success(
                 "Video downloaded successfully."
