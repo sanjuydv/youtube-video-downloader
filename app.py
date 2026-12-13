@@ -12,6 +12,15 @@ from modules.transcript_extractor import extract_transcript
 from modules.ai_summarizer import generate_summary
 from modules.pdf_generator import generate_pdf
 
+import shutil
+
+ffmpeg_path = shutil.which("ffmpeg")
+
+if ffmpeg_path:
+    st.success(f"FFmpeg found: {ffmpeg_path}")
+else:
+    st.error("FFmpeg is not installed")
+
 
 # ==========================================================
 # PAGE CONFIG
@@ -43,10 +52,14 @@ youtube_url = st.text_input(
 
 st.subheader("📥 Download Video")
 
-download_folder = st.text_input(
-    "Enter download folder path",
-    value="downloads"
-)
+# download_folder = st.text_input(
+#     "Enter download folder path",
+#     value="downloads"
+# )
+
+download_folder = "downloads"
+
+os.makedirs(download_folder, exist_ok=True)
 
 if st.button("Download Video"):
 
